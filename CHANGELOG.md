@@ -1,3 +1,21 @@
+# 0.1.8
+
+### [Added] Daggerheart: Nice Sheets support
+
+Unidentified items now work on the Daggerheart: Nice Sheets character sheet as they do on the system's sheet.
+
+- Players see only the mask there too. Sidebar rows no longer carry the real item's tooltip on their name, and an unidentified container shows its masked name and icon on its plaque. Favorites are sorted by the name the player sees, so their order no longer hints at the real item.
+- Players can mark unidentified items as favorites and store them in containers or take them out. Those changes touch only Nice Sheets' own flags, which reveal nothing about the item; every other edit stays GM-only.
+- On that sheet, unidentified rows and container plaques use the sheet's violet palette, with an eye-slash icon whose tooltip tells the GM the mask's name. The system's sheet keeps its teal outline.
+
+### [Fixed] Mystify and Identify missing from the inventory context menu
+
+Right-clicking an item in the Inventory tab did not offer **Mystify Item** or **Identify Item**, on the system's sheet or on Nice Sheets: the entries only reached the first item list of the sheet, which is the Features tab. They now appear on every item row, and on Nice Sheets container plaques.
+
+### [Changed] Requires Daggerheart 2.10.13
+
+The manifest asked for Daggerheart 2.2.6, which predates Foundry v14. It now asks for 2.10.13, the version the module is built and tested on.
+
 # 0.1.7
 
 ### [Added] Localization support
