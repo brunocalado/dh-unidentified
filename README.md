@@ -1,136 +1,100 @@
 # 🔍 Unidentified Items
 
+## for Daggerheart
+
+In Foundry, the moment a player picks up the cursed ring, their sheet shows its real name, its art and its full description, before anyone has rolled a die.
+
+Unidentified Items lets you put a mask on a weapon, armor, loot or consumable: a name, an icon and a description that players see on their sheets instead of the real ones. When a player tries to work out what the item is, you send them an identify roll with the trait and difficulty you choose. On a success the item shows its real name and description; on a failure it keeps the mask.
+
+<p align="center">
+  <img width="700" src="docs/preview-player.webp" alt="A player's inventory listing Unidentified Armor, Unidentified Consumable and Unidentified Loot with a question mark icon, next to an item sheet that only shows the masked description">
+</p>
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Donate-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/mestredigital) [![More Modules](https://img.shields.io/badge/Foundry%20VTT-More%20Modules-red?style=for-the-badge&logo=gamepad)](https://mestredigital.online/pages/projetos-en)
 
-## for Daggerheart
+## What it does
 
-**Hide items from your players. Reveal them when the moment is right.**
+When you mark an item as unidentified, your players see a placeholder such as *Unidentified Weapon* or *Unidentified Consumable* instead of the real item. You decide what gets revealed and when:
 
-Running a mystery? Handing out cursed loot? Keeping players guessing about that strange artifact they just found? **Unidentified Items** is a Foundry VTT module for **Daggerheart** that lets you disguise any item — weapon, consumable, piece of loot — so players only see a masked name and icon until *you* decide to reveal the truth.
-
-No more accidentally spoiling the twist. No more players metagaming because they recognized an item name in their inventory.
-
----
-
-## What It Does
-
-When you mark an item as unidentified, your players see a generic placeholder — something like *"Unidentified Weapon"* or *"Unidentified Consumable"* — instead of the real item. You control what gets revealed and when.
-
-Here's the full loop:
-
-- **Disguise any item** — give it a fake name, a fake image, or both
-- **Request an Identify Roll** — send a roll request to a specific player, choosing the trait and difficulty yourself
-- **Reveal on success** — the item shows its true identity the moment the roll lands
-- **Keep secrets on failure** — the item stays masked, mystery intact
-- **Keep it quiet** — optionally confine the whole result to the player who rolled and you
+- Give the item a fake name, a fake image, or both.
+- Send a specific player an identify roll, with the trait and difficulty you choose.
+- On a success, the item shows its true identity as soon as the roll lands.
+- On a failure, the item stays masked.
+- If you want, keep the whole result between the player who rolled and you.
 
 As the GM, you always see what things really are. Players only see the mask.
 
-Nothing is written over the item itself. The real name, image and description stay in the document at all times — the mask is presentation only, applied when the sheet renders. Turn the module off and every item is immediately back to normal.
+Nothing is written over the item itself. The real name, image and description stay in the document at all times, and the mask is only presentation, applied when the sheet is drawn. Turn the module off and every item is back to normal right away.
 
----
+## How it looks in play
 
-## How It Looks in Play
+Your players enter a dungeon and find a glowing blade on the floor. In their inventory it appears as "Unidentified Weapon" with a question mark icon. Later, when they try to figure out what it is, you open the **Request Identify Roll** dialog, pick the player, pick the trait (Knowledge, maybe, or Instinct), set a difficulty and send it. The player rolls, and on a success the item reveals itself as "Sword of Eternal Light", with its full description.
 
-> *Your players enter a dungeon and find a glowing blade on the floor. In their inventory, it appears as "Unidentified Weapon" with a question mark icon. Later, when they try to figure out what it is, you open the Identify Request dialog — pick the player, pick the trait (maybe Knowledge? Instinct?), set a difficulty, and send it. The dice roll. On a success, the item reveals itself as "Sword of Eternal Light" complete with its full description. The table reacts.*
-
-That's the experience this module creates.
-
-### GM View
+### GM view
 
 <p align="center">
-  <img width="700" src="docs/preview-gm.webp">
+  <img width="700" src="docs/preview-gm.webp" alt="The Ring of Unbreakable Resolve before and after it is mystified: the GM's item sheet shows the mask, and a second panel shows the real item data">
 </p>
 
-### Player View
+### Identify roll
 
 <p align="center">
-  <img width="700" src="docs/preview-player.webp">
+  <img width="700" src="docs/preview-identify.webp" alt="The Request Identify Roll dialog with a player, an item, a trait and a difficulty chosen, and the prompt the player receives with a Roll to Identify button">
 </p>
 
-### Identify
-
-<p align="center">
-  <img width="700" src="docs/preview-identify.webp">
-</p>
-
----
-
-## Features at a Glance
+## Features
 
 | Feature | Description |
 |---|---|
-| **Mark items as unidentified** | Works on weapons, armor, loot, and consumables |
-| **Custom mask** | Set a fake name, description, and image per item |
-| **Mask defaults per type** | Configure once, then mystify in a single click |
-| **Identify Roll request** | Send a roll to any player from a clean dialog |
-| **Trait & difficulty control** | You pick the trait (Agility, Knowledge, etc.) and the DC |
-| **Advantage / Disadvantage** | Toggles in the roll request, mutually exclusive |
-| **Party sheet items** | Items on a shared party actor can be handed to any player to identify |
-| **Result privacy** | Keep the roll, the message, and the sound between the roller and you |
-| **Success / failure sounds** | Custom audio cues when a roll resolves |
-| **Auto-reveal on success** | Item updates automatically when the roll passes |
-| **GM always sees real data** | Peek at the true item name and description at any time |
+| Mark items as unidentified | Works on weapons, armor, loot and consumables |
+| Custom mask | Set a fake name, description and image per item |
+| Mask defaults per type | Set them once in **Configure Default Masks**; the mystify dialog then opens already filled in, so mystifying is one click on **Mystify** |
+| Identify roll request | Send a roll to any player from one dialog |
+| Trait and difficulty control | You pick the trait (Agility, Knowledge and so on) and the difficulty |
+| Advantage and Disadvantage | Toggles in the roll request; only one can be on at a time |
+| Party sheet items | Items on a shared party actor can be handed to any player to identify |
+| Result privacy | Keep the roll, the message and the sound between the roller and you |
+| Success and failure sounds | Audio cues when a roll resolves, chosen in **Configure Default Masks** |
+| Auto-reveal on success | The item updates by itself when the roll passes |
+| GM always sees real data | Look at the true item name and description at any time |
+| Locked for players | Players cannot edit, equip or use an unidentified item |
+| Daggerheart: Nice Sheets | On that character sheet, unidentified items take the sheet's violet look, and players can still mark them as favorites and store them in containers |
 
----
+## How to use it
 
-## How to Use
+1. Mystify an item. Right-click it in an actor's inventory and choose **Mystify Item**, or open the item's sheet and use the **⋮** header menu. A dialog lets you set the masked name, description and icon the players will see. This works on weapons, armor, loot and consumables.
 
-**Step 1 — Mystify an item**
+2. Request an identify roll. When the player wants to examine the item, open **Identify Items** from the Daggerheart Menu, or run `Identify.Open();`. Choose the player, select the item, pick a trait and a difficulty, turn on **Advantage** or **Disadvantage** if the situation calls for it, then click **Send to Player**.
 
-Right-click any item in an actor's inventory and choose **Mystify Item**, or open the item's sheet and use the **⋮** header menu. A dialog lets you set the masked name, description, and icon the players will see. Works on weapons, armor, loot, and consumables.
+   The player needs a character assigned to their user account. The dialog only lists connected non-GM users who have one.
 
-**Step 2 — Request an Identify Roll**
+3. Watch the roll. If the player succeeds, the item reveals itself. If they fail, it stays hidden, and you can try again later or simply tell them what it is if the story calls for it.
 
-When the player wants to examine the item, open **Identify Items** from the Daggerheart Menu, or run `Identify.Open();`. Choose the player, select the item, pick a trait and difficulty, optionally toggle Advantage or Disadvantage, then click **Send to Player**.
+4. Reveal it by hand, if you want. You can reveal any item at any time, with no roll. Right-click it and choose **Identify Item**, or use the **⋮** menu on its sheet and confirm with **Identify**.
 
-The player needs a character assigned to their user account — the dialog only lists connected non-GM users who have one.
+## Party sheet items
 
-**Step 3 — Watch the roll**
+Unidentified items on a party actor show up in the request dialog next to the selected player's own items, marked with a purple edge and a group icon. That lets you ask any player to identify shared loot, and the item never has to be on their character.
 
-The player rolls. If they succeed, the item reveals itself automatically. If they fail, it stays hidden — you can try again later, or just tell them what it is if the story calls for it.
+A party actor qualifies when every player owns it: either its default ownership is set to Owner, or each player has an explicit Owner grant.
 
-**Step 4 — Manual reveal (optional)**
+## Result privacy
 
-You can also reveal any item at any time, no roll needed. Right-click it and choose **Identify Item**, or use the **⋮** menu on its sheet and confirm with **Identify**.
+The module settings have an **Identify Result Privacy** option, visible only to the GM, that decides who learns the outcome of a roll. With **Public**, the default, the whole table sees the roll and the result message, and everyone hears the sound. With **Private**, the duality roll, the result message and the sound stay between the player who rolled and the GM.
 
----
+The chat side of privacy is enforced by Foundry itself, so a player really cannot read a result that was not addressed to them. The sound is filtered on each client, which is the same trust model Foundry uses for its own audio broadcasts.
 
-## Party Sheet Items
+## Legacy cleanup (items from old versions)
 
-Unidentified items sitting on a **party actor** show up in the request dialog alongside the selected player's own items, marked with a purple edge and a group icon. That lets you ask any player to identify shared loot — the item never has to be on their character.
-
-A party actor qualifies when **every player owns it**: either its default ownership is set to Owner, or each player has an explicit Owner grant.
-
----
-
-## Result Privacy
-
-Module settings carry an **Identify Result Privacy** option, GM-only, that decides who learns the outcome of a roll:
-
-- **Public** *(default)* — the whole table sees the roll and the result message, and everyone hears the sound.
-- **Private** — the duality roll, the result message, and the sound stay between the player who rolled and the GM.
-
-The chat side of privacy is enforced by Foundry itself, so a player genuinely cannot read a result that wasn't addressed to them. The sound cue is filtered on each client, which is the same trust model Foundry uses for its own audio broadcasts.
-
----
-
-## Legacy Cleanup (old-version items)
-
-Used this module before version 0.1.0? Those older versions hid items in a way that changed the item itself. If you still have items from back then, there's an optional, GM-only cleanup macro that restores them to their original state. See the **[Legacy Cleanup guide](https://github.com/brunocalado/dh-unidentified/wiki/Legacy-Cleanup)** on the wiki for the macro and instructions.
-
----
+If you used this module before version 0.1.0, those versions hid items by changing the item itself. If you still have items from back then, there is an optional cleanup macro, for the GM only, that restores them to their original state. The [Legacy Cleanup guide](https://github.com/brunocalado/dh-unidentified/wiki/Legacy-Cleanup) on the wiki has the macro and the instructions.
 
 ## Translations
 
 The module ships in English. To translate it, open an [issue](https://github.com/brunocalado/dh-unidentified/issues) and attach a translated copy of [lang/en.json](lang/en.json), with the code of your language (for example `fr`, `de` or `pt-BR`). I add the file to the module in the next update. To update a translation later, do the same with the new file.
 
----
-
 ## Installation
 
-Install via the Foundry VTT Module browser or use this manifest link:
+It needs Foundry VTT v14 and the Daggerheart system 2.10.13 or later. Install it from the Foundry VTT module browser, or use this manifest link:
 
 ```
 https://github.com/brunocalado/dh-unidentified/releases/latest/download/module.json
