@@ -30,3 +30,7 @@ export const IDENTIFY_PRIVACY = {
 
 /** ChatMessage flag holding the identify-result data each client renders in its own language. */
 export const RESULT_FLAG = "identifyResult";
+
+/** Elements that stand for one item on an actor sheet: the system's rows (tabs and sidebar)
+ *  and the plaque of a Daggerheart: Nice Sheets container. */
+export const ITEM_ROW_SELECTOR = "li.inventory-item[data-item-uuid], fieldset.nice-container > legend[data-item-uuid]";

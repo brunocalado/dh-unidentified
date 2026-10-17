@@ -12,18 +12,21 @@
 // sheet context menus.
 //
 // Uses the renderHandlebarsApplication hook on the CHARACTER sheet
-// and intercepts the contextmenu event directly on inventory items.
-// This avoids touching private internals of the CharacterSheet class.
+// and intercepts the contextmenu event on the sheet's root element,
+// which survives part re-renders and contains every inventory row
+// (and Daggerheart: Nice Sheets container plaques). This avoids
+// touching private internals of the CharacterSheet class.
 // ============================================================
 
+import { ITEM_ROW_SELECTOR } from "./constants.js";
 import { isSupported, isUnidentified, openMystifyDialog, identifyItem } from "./unidentified.js";
 
 /**
  * Called from renderHandlebarsApplication for actor sheets.
- * Attaches a contextmenu listener on inventory items that appends
+ * Attaches a contextmenu listener on the sheet root that appends
  * our GM-only entries to the Foundryborne context menu after it opens.
  *
- * Strategy: listen for the contextmenu event on the li.inventory-item,
+ * Strategy: listen for the contextmenu event on an item row or plaque,
  * wait one microtask for the DH ContextMenu to render its DOM, then
  * inject our entries into the rendered .context-menu element.
  *
@@ -38,19 +41,17 @@ export function patchActorSheetContextMenus(app, element) {
 
   if (actor.type !== "character") return;
 
-  const list = element.querySelector(".items-section, .items-list, section.inventory");
-  if (!list) return;
+  // The root survives part re-renders; any inner list is replaced by them, and the first list
+  // in the DOM is the Features tab on both the system and the Nice sheet.
+  if (element.dataset.dhuiPatched) return;
+  element.dataset.dhuiPatched = "1";
 
-  // Guard: only attach once per rendered instance
-  if (list.dataset.dhuiPatched) return;
-  list.dataset.dhuiPatched = "1";
+  element.addEventListener("contextmenu", (event) => {
+    const row = event.target.closest(ITEM_ROW_SELECTOR);
+    if (!row) return;
 
-  list.addEventListener("contextmenu", (event) => {
-    const li = event.target.closest("li.inventory-item[data-item-uuid]");
-    if (!li) return;
-
-    const itemUuid = li.dataset.itemUuid;
-    const item = actor.items.find(i => i.uuid === itemUuid || i.id === li.dataset.itemId);
+    const itemUuid = row.dataset.itemUuid;
+    const item = actor.items.find(i => i.uuid === itemUuid || i.id === row.dataset.itemId);
     if (!item || !isSupported(item)) return;
 
     // Wait for DH's ContextMenu to render (it runs synchronously on contextmenu)
