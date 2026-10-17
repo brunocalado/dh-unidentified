@@ -22,3 +22,47 @@
 export function notify(type, key, data) {
   ui.notifications[type](`[DH Unidentified] ${game.i18n.localize(`DH_UNIDENTIFIED.NOTIFY.${key}`, data)}`);
 }
+
+/**
+ * Shows the masked icon of an unidentified item and replaces its item tooltip with the masked
+ * description. Strips data-tooltip* (read by Foundry's TooltipManager) from the img and its
+ * immediate wrapper, then uses capture-phase stopImmediatePropagation to block any system-level
+ * mouseenter listener registered during sheet render.
+ * @param {HTMLImageElement} img
+ * @param {HTMLElement} row         - The element standing for the item; never stripped itself.
+ * @param {string}      maskedImg
+ * @param {string}      maskedDesc
+ * @returns {void}
+ */
+export function maskItemImage(img, row, maskedImg, maskedDesc) {
+  if (!img.dataset.dhuiOrigSrc) img.dataset.dhuiOrigSrc = img.src;
+  img.src = maskedImg;
+  img.style.cursor = "default"; // visual cue: icon is not interactive
+
+  if (img.dataset.dhuiTooltipBound) return;
+  img.dataset.dhuiTooltipBound = "1";
+
+  [img, img.parentElement].filter(Boolean).forEach(el => {
+    if (el === row) return; // never strip from the row element itself
+    stripTooltip(el);
+  });
+
+  img.addEventListener("mouseenter", (e) => {
+    e.stopImmediatePropagation();
+    if (maskedDesc) game.tooltip.activate(img, { text: maskedDesc, direction: "RIGHT" });
+  }, true);
+  img.addEventListener("mouseleave", () => {
+    game.tooltip.deactivate();
+  }, true);
+}
+
+/**
+ * Removes every data-tooltip* attribute from an element.
+ * @param {HTMLElement} el
+ * @returns {void}
+ */
+export function stripTooltip(el) {
+  for (const attr of [...el.attributes]) {
+    if (attr.name.startsWith("data-tooltip")) el.removeAttribute(attr.name);
+  }
+}

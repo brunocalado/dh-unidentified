@@ -11,16 +11,17 @@
 // Module entry point.
 // ============================================================
 
-import { MODULE_ID, IDENTIFY_PRIVACY, RESULT_FLAG } from "./constants.js";
+import { MODULE_ID, IDENTIFY_PRIVACY, RESULT_FLAG, ITEM_ROW_SELECTOR, NICE_SHEETS_ID } from "./constants.js";
 import { onRenderItemSheet }           from "./sheet-hook.js";
 import { patchActorSheetContextMenus } from "./context-menu.js";
+import { markNiceContainers, maskNiceSheet } from "./nice-sheet.js";
 import {
   isUnidentified, isSupported, getFlags, identifyItem, openMystifyDialog, _esc,
   getDisplayName, getDisplayImg, getDisplayDescription,
 } from "./unidentified.js";
 import { registerSettings, getSfxSettings, getIdentifyPrivacy } from "./settings.js";
 import { Identify, IdentifyPromptApp } from "./identify-app.js";
-import { notify } from "./helpers.js";
+import { notify, maskItemImage } from "./helpers.js";
 
 function log(...args) { console.log(`[${MODULE_ID}]`, ...args); }
 
@@ -183,11 +184,11 @@ function _registerHooks() {
   // stopImmediatePropagation in document-capture prevents the event from ever
   // reaching any child element, so the DH context menu is never rendered.
   if (!game.user.isGM) {
-    // Shared helper: parse the embedded-document UUID on an inventory li and return
-    // the unidentified item, or null if the row doesn't represent one.
+    // Shared helper: parse the embedded-document UUID on an item row (or Nice container
+    // plaque) and return the unidentified item, or null if the row doesn't represent one.
     // Expected UUID format: "Actor.{actorId}.{DocumentType}.{docId}"
-    const _getUnidentifiedItemFromLi = (li) => {
-      const uuid = li?.dataset.itemUuid;
+    const _getUnidentifiedItemFromRow = (row) => {
+      const uuid = row?.dataset.itemUuid;
       if (!uuid) return null;
       const parts = uuid.split(".");
       if (parts[0] !== "Actor" || parts.length < 4) return null;
@@ -202,8 +203,7 @@ function _registerHooks() {
 
     // Block right-click context menu — DH's listener never sees the event.
     document.addEventListener("contextmenu", (event) => {
-      const li = event.target.closest("li.inventory-item");
-      if (!_getUnidentifiedItemFromLi(li)) return;
+      if (!_getUnidentifiedItemFromRow(event.target.closest(ITEM_ROW_SELECTOR))) return;
       event.stopImmediatePropagation();
       event.preventDefault();
     }, true);
@@ -212,8 +212,7 @@ function _registerHooks() {
     // or trigger any click-based action on an unidentified item's icon.
     document.addEventListener("click", (event) => {
       if (event.target.tagName !== "IMG") return;
-      const li = event.target.closest("li.inventory-item");
-      if (!_getUnidentifiedItemFromLi(li)) return;
+      if (!_getUnidentifiedItemFromRow(event.target.closest(ITEM_ROW_SELECTOR))) return;
       event.stopImmediatePropagation();
       event.preventDefault();
     }, true);
@@ -367,12 +366,18 @@ function _handleActorSheetRender(app, element) {
   // GM-only context menu injection (Mystify / Identify entries)
   patchActorSheetContextMenus(app, element);
 
+  // Daggerheart: Nice Sheets draws extra markup the system rows don't cover; it is told apart
+  // by what was rendered, since a sheet can be opened by class whatever the default setting.
+  const isNice = element.classList.contains(NICE_SHEETS_ID);
+
   // Teal outline on unidentified rows — visible to BOTH GM and player
   _markUnidentifiedRows(actor, element);
+  if (isNice) markNiceContainers(actor, element);
 
   // Hide mechanical details and mask identity — player only
   if (!game.user.isGM) {
     _hideUnidentifiedDetails(actor, element);
+    if (isNice) maskNiceSheet(actor, element);
   }
 }
 
@@ -417,36 +422,10 @@ function _hideUnidentifiedDetails(actor, element) {
     // Because real data is now preserved in item.name/img, we must actively
     // substitute masked presentation values in every visible identity element.
 
-    // Item icon (may be inside .inventory-item-header or directly in the li)
-    li.querySelectorAll("img").forEach(img => {
-      if (!img.dataset.dhuiOrigSrc) img.dataset.dhuiOrigSrc = img.src;
-      img.src = maskedImg;
-      img.style.cursor = "default"; // visual cue: icon is not interactive
-
-      // Intercept the icon tooltip so real item details are never revealed on hover.
-      // Strips data-tooltip* attributes (used by Foundry's TooltipManager) from the img
-      // and its immediate wrapper, then uses capture-phase stopImmediatePropagation to
-      // block any system-level mouseenter listener registered during sheet render.
-      if (!img.dataset.dhuiTooltipBound) {
-        img.dataset.dhuiTooltipBound = "1";
-
-        [img, img.parentElement].filter(Boolean).forEach(el => {
-          if (el === li) return; // never strip from the row element itself
-          for (const attr of [...el.attributes]) {
-            if (attr.name.startsWith("data-tooltip")) el.removeAttribute(attr.name);
-          }
-        });
-
-        const maskedDesc = getDisplayDescription(item);
-        img.addEventListener("mouseenter", (e) => {
-          e.stopImmediatePropagation();
-          if (maskedDesc) game.tooltip.activate(img, { text: maskedDesc, direction: "RIGHT" });
-        }, true);
-        img.addEventListener("mouseleave", () => {
-          game.tooltip.deactivate();
-        }, true);
-      }
-    });
+    // Item icon (may be inside .inventory-item-header or directly in the li); its tooltip is
+    // intercepted so real item details are never revealed on hover.
+    const maskedDesc = getDisplayDescription(item);
+    li.querySelectorAll("img").forEach(img => maskItemImage(img, li, maskedImg, maskedDesc));
 
     // Item name — target common DH inventory row name selectors
     const nameEl = li.querySelector(

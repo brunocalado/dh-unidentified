@@ -34,3 +34,6 @@ export const RESULT_FLAG = "identifyResult";
 /** Elements that stand for one item on an actor sheet: the system's rows (tabs and sidebar)
  *  and the plaque of a Daggerheart: Nice Sheets container. */
 export const ITEM_ROW_SELECTOR = "li.inventory-item[data-item-uuid], fieldset.nice-container > legend[data-item-uuid]";
+
+/** Module id of Daggerheart: Nice Sheets; its sheet root carries it as a class. */
+export const NICE_SHEETS_ID = "dh-nice-sheets";
