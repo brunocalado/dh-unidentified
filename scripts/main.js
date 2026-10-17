@@ -14,7 +14,7 @@
 import { MODULE_ID, IDENTIFY_PRIVACY, RESULT_FLAG, ITEM_ROW_SELECTOR, NICE_SHEETS_ID } from "./constants.js";
 import { onRenderItemSheet }           from "./sheet-hook.js";
 import { patchActorSheetContextMenus } from "./context-menu.js";
-import { markNiceContainers, maskNiceSheet } from "./nice-sheet.js";
+import { markNiceContainers, veilNiceSheet, maskNiceSheet } from "./nice-sheet.js";
 import {
   isUnidentified, isSupported, getFlags, identifyItem, openMystifyDialog, _esc,
   getDisplayName, getDisplayImg, getDisplayDescription,
@@ -395,6 +395,9 @@ function _handleActorSheetRender(app, element) {
     _hideUnidentifiedDetails(actor, element);
     if (isNice) maskNiceSheet(actor, element);
   }
+
+  // Last: re-sorting the player's favorites moves rows, which restarts their animations.
+  if (isNice) veilNiceSheet(actor, element);
 }
 
 // ── Teal outline (GM + player) ────────────────────────────────

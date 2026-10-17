@@ -27,6 +27,9 @@
       "src": "styles/gm-banner.css"
     },
     {
+      "src": "styles/nice-sheets.css"
+    },
+    {
       "src": "styles/mystify-dialog.css"
     },
     {

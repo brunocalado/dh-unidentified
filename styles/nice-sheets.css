@@ -1,0 +1,125 @@
+/*!
+ * Daggerheart: Unidentified Items
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+/* ============================================================
+   dh-unidentified | nice-sheets.css
+   Unidentified rows and container plaques on the Daggerheart:
+   Nice Sheets character sheet, as veiled relics in that sheet's
+   arcane violet instead of the shared teal. Scoped under its
+   root class, so the system sheet keeps gm-banner.css's look.
+   ============================================================ */
+
+.dh-nice-sheets {
+  /* Nice's tokens are not API, so each one is read with a fallback. */
+  --dhui-veil:           var(--nice-arcane, #8b4fd6);
+  --dhui-veil-light:     var(--nice-arcane-light, #c99bff);
+  /* Channels of the two violets, for translucent ones. Keep them in step with the above. */
+  --dhui-veil-rgb:       139, 79, 214;
+  --dhui-veil-light-rgb: 201, 155, 255;
+
+  /* ── Rows: tabs and sidebar ── */
+
+  /* Outranks `li.dhui-unidentified-row` in gm-banner.css, whose fill is !important too. */
+  li.dhui-unidentified-row {
+    position: relative;
+    outline: none;
+    border-radius: 5px;
+    background:
+      linear-gradient(90deg, rgba(var(--dhui-veil-rgb), 0.2), transparent 70%),
+      var(--nice-panel, rgba(243, 194, 103, 0.045)) !important;
+    /* Inset rather than a border, so the row keeps the height of its identified neighbours. */
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--dhui-veil-rgb), 0.45),
+      inset 0 0 12px rgba(var(--dhui-veil-rgb), 0.18);
+
+    /* The drifting mist. It moves by background-position, not transform, so the row needs no
+       overflow clip that would cut the glow of its buttons. At rest the band sits off the row,
+       so with reduced motion (Nice turns every animation off) nothing is left behind. The
+       animation is re-pinned on each render in nice-sheet.js, or it would restart every time. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        linear-gradient(100deg, transparent 40%, rgba(var(--dhui-veil-light-rgb), 0.13) 50%, transparent 60%)
+        no-repeat 0 0 / 300% 100%;
+      animation: dhui-veil-drift 7s linear infinite;
+    }
+
+    .img-portait .item-img {
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px var(--dhui-veil), 0 0 8px rgba(var(--dhui-veil-rgb), 0.5);
+    }
+  }
+
+  li.dhui-unidentified-row .item-name,
+  .window-content fieldset.nice-container > legend.dhui-unidentified-row .nice-container-name {
+    font-family: var(--nice-font-display, "Cinzel", serif);
+    font-style: italic;
+    color: var(--dhui-veil-light);
+    text-shadow: 0 0 6px rgba(var(--dhui-veil-rgb), 0.55);
+  }
+
+  /* ── Container plaque ── */
+
+  /* `.window-content` outranks Nice's own plaque and seal rules, hover included. */
+  .window-content fieldset.nice-container > legend.dhui-unidentified-row {
+    border-color: rgba(var(--dhui-veil-rgb), 0.6);
+    background:
+      linear-gradient(90deg, rgba(var(--dhui-veil-rgb), 0.3), rgba(var(--dhui-veil-rgb), 0.08)),
+      linear-gradient(180deg, var(--nice-ink-3, #211d3d), var(--nice-ink-2, #171430));
+    box-shadow: 0 2px 6px var(--nice-shadow, rgba(0, 0, 0, 0.55)), 0 0 10px rgba(var(--dhui-veil-rgb), 0.25);
+
+    .nice-legend-button {
+      border-left-color: rgba(var(--dhui-veil-rgb), 0.6);
+    }
+  }
+
+  .window-content fieldset.nice-container > legend.dhui-unidentified-row .nice-container-seal {
+    border-color: var(--dhui-veil);
+    box-shadow: 0 0 0 2px var(--nice-ink-2, #171430), 0 0 8px rgba(var(--dhui-veil-rgb), 0.5);
+
+    &:hover {
+      box-shadow: 0 0 0 2px var(--nice-ink-2, #171430), 0 0 14px rgba(var(--dhui-veil-light-rgb), 0.7);
+    }
+  }
+
+  /* ── Sigil beside the controls ── */
+
+  /* A span, not an anchor: Nice styles every `.controls > a` as a button with a gold hover fill,
+     and the sigil only carries a tooltip. Sized like those buttons so the row stays aligned. */
+  .dhui-veil-sigil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(var(--dhui-veil-rgb), 0.45);
+    border-radius: 50%;
+    color: var(--dhui-veil-light);
+    font-size: var(--font-size-11, 11px);
+    text-shadow: 0 0 6px rgba(var(--dhui-veil-rgb), 0.55);
+    cursor: help;
+  }
+
+  /* On the plaque the buttons are segments of the plaque itself; the sigil is a bare glyph there. */
+  legend > .dhui-veil-sigil {
+    width: auto;
+    height: auto;
+    border: none;
+    font-size: 10px;
+  }
+}
+
+@keyframes dhui-veil-drift {
+  from { background-position: 100% 0; }
+  to   { background-position: 0 0; }
+}

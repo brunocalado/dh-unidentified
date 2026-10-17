@@ -8,8 +8,9 @@
 
 // ============================================================
 // dh-unidentified | nice-sheet.js
-// Masking for the markup Daggerheart: Nice Sheets adds on top of
-// the system's item rows, which the shared row code never sees.
+// Masking and the veil for the markup Daggerheart: Nice Sheets
+// adds on top of the system's item rows, which the shared row
+// code never sees.
 //
 // Depends on this Nice Sheets markup, which is not API:
 // - `.nice-sidebar .inventory-item-compact .item-name` carries a
@@ -20,6 +21,9 @@
 //   `.nice-container-seal img` and a `triggerContextMenu` button.
 // - `.favorites-section .items-sidebar-list` is sorted by the
 //   real item name before render.
+// - Tab rows get an `a.nice-favorite` star before their menu
+//   button, and looping animations are pinned to startTime 0,
+//   both in its _onRender.
 // ============================================================
 
 import { isUnidentified, getDisplayName, getDisplayImg, getDisplayDescription } from "./unidentified.js";
@@ -36,6 +40,41 @@ const PLAQUE_SELECTOR = "fieldset.nice-container > legend[data-item-id]";
 export function markNiceContainers(actor, element) {
   for (const legend of element.querySelectorAll(PLAQUE_SELECTOR)) {
     if (isUnidentified(actor.items.get(legend.dataset.itemId))) legend.classList.add("dhui-unidentified-row");
+  }
+}
+
+/**
+ * Dresses unidentified rows and plaques as veiled relics: an eye-slash sigil beside their
+ * controls, and the drifting mist pinned in time. GM and player; runs once rows are marked.
+ * @param {Actor}       actor
+ * @param {HTMLElement} element
+ * @returns {void}
+ */
+export function veilNiceSheet(actor, element) {
+  const rows = element.querySelectorAll(`li.dhui-unidentified-row, ${PLAQUE_SELECTOR}.dhui-unidentified-row`);
+  if (!rows.length) return;
+  for (const row of rows) {
+    // Tab rows keep their controls in the header, sidebar rows directly in the row.
+    const host = row.matches("legend") ? row : row.querySelector(".inventory-item-header > .controls, :scope > .controls");
+    // Parts that were not re-rendered keep the sigil they already have.
+    if (!host || host.querySelector(":scope > .dhui-veil-sigil")) continue;
+    const sigil = document.createElement("span");
+    sigil.className = "dhui-veil-sigil";
+    sigil.innerHTML = '<i class="fa-solid fa-eye-slash" inert></i>';
+    // Plain text, never HTML: the masked name is free GM input.
+    sigil.dataset.tooltipText = game.user.isGM
+      ? game.i18n.localize("DH_UNIDENTIFIED.SIDEBAR.maskedAs", { name: getDisplayName(actor.items.get(row.dataset.itemId)) })
+      : game.i18n.localize("DH_UNIDENTIFIED.COMMON.unidentified");
+    const next = host.querySelector(':scope > .nice-favorite, :scope > [data-action="triggerContextMenu"]');
+    if (next) next.before(sigil);
+    else host.append(sigil);
+  }
+
+  // Nice pins its looping animations to the document timeline in _onRender, before this render
+  // hook marks the rows, so the mist needs the same pin or it restarts on every pip click.
+  // getAnimations forces a style recalc here instead of before paint, hence only with a veil.
+  for (const animation of element.getAnimations({ subtree: true })) {
+    if (animation instanceof CSSAnimation && animation.animationName === "dhui-veil-drift") animation.startTime = 0;
   }
 }
 
