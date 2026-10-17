@@ -10,7 +10,9 @@
 // dh-unidentified | nice-sheet.js
 // Masking and the veil for the markup Daggerheart: Nice Sheets
 // adds on top of the system's item rows, which the shared row
-// code never sees.
+// code never sees. It all lives here rather than in Nice Sheets,
+// which has no reason to know this module and ships on its own
+// release cycle.
 //
 // Depends on this Nice Sheets markup, which is not API:
 // - `.nice-sidebar .inventory-item-compact .item-name` carries a
@@ -106,7 +108,8 @@ export function maskNiceSheet(actor, element) {
   }
 
   // Favorites are sorted by real name before render, so a masked item's position hints at what it
-  // is. Re-sort by the name the player sees, with Nice's own collation.
+  // is. Re-sort by the name the player sees, with Nice's own collation. The sort happens in Nice's
+  // private context preparation, so the rendered rows are re-ordered instead.
   const list = element.querySelector(".favorites-section .items-sidebar-list");
   if (!list) return;
   const shownName = li => {

@@ -269,7 +269,8 @@ function _registerHooks() {
     if (game.user.isGM) return true;
     if (!isUnidentified(item)) return true;
     // Daggerheart: Nice Sheets keeps favorites and container membership in its own flags. They
-    // reveal nothing about the item, and refusing them breaks its star and drag-and-drop.
+    // reveal nothing about the item, and refusing them breaks its star and drag-and-drop. Hiding
+    // the star instead would take a harmless feature from players and still refuse the drops.
     if (_onlyTouchesNiceSheetsFlags(changes)) return true;
     const touchesEquip = changes?.system?.equipped !== undefined;
     notify("warn", touchesEquip ? "onlyGMEquip" : "noEdit");
@@ -383,7 +384,8 @@ function _handleActorSheetRender(app, element) {
   patchActorSheetContextMenus(app, element);
 
   // Daggerheart: Nice Sheets draws extra markup the system rows don't cover; it is told apart
-  // by what was rendered, since a sheet can be opened by class whatever the default setting.
+  // by what was rendered, since a sheet can be opened by class whatever the default setting,
+  // and its class is built inside its init hook and never exported.
   const isNice = element.classList.contains(NICE_SHEETS_ID);
 
   // Teal outline on unidentified rows — visible to BOTH GM and player
