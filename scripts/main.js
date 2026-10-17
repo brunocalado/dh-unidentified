@@ -268,6 +268,9 @@ function _registerHooks() {
   Hooks.on("preUpdateItem", (item, changes, _options, _userId) => {
     if (game.user.isGM) return true;
     if (!isUnidentified(item)) return true;
+    // Daggerheart: Nice Sheets keeps favorites and container membership in its own flags. They
+    // reveal nothing about the item, and refusing them breaks its star and drag-and-drop.
+    if (_onlyTouchesNiceSheetsFlags(changes)) return true;
     const touchesEquip = changes?.system?.equipped !== undefined;
     notify("warn", touchesEquip ? "onlyGMEquip" : "noEdit");
     return false;
@@ -336,6 +339,19 @@ function _registerHooks() {
   });
 
   log("hooks registered.");
+}
+
+/**
+ * Whether an item update writes nothing but Daggerheart: Nice Sheets flags. Matched on the
+ * flattened path with its trailing dot, so this module's own flags (an `identified: true` would
+ * identify the item) and any lookalike scope do not pass. A removal arrives as a ForcedDeletion
+ * leaf, which flattenObject keeps whole.
+ * @param {object} changes  The differential update, as preUpdateItem receives it.
+ * @returns {boolean}
+ */
+function _onlyTouchesNiceSheetsFlags(changes) {
+  const keys = Object.keys(foundry.utils.flattenObject(changes)).filter(k => k !== "_id");
+  return keys.length > 0 && keys.every(k => k.startsWith(`flags.${NICE_SHEETS_ID}.`));
 }
 
 // ── Rerender helper ───────────────────────────────────────────
