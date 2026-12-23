@@ -1,4 +1,4 @@
-# Unreleased
+# 0.2.0
 
 - [Breaking][Changed] Requires Daggerheart 2.14.1. Update the system before updating the module.
 - [Fixed] Players saw the real icon, the source book and, on loot and consumables, the real description on the sheet of an unidentified item. The sheet now shows the masked icon and the masked description, and an open sheet unlocks as soon as the item is identified.
