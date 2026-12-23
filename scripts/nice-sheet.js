@@ -21,13 +21,16 @@
 // - `fieldset.nice-container > legend[data-item-id]` is the
 //   container plaque, with `.nice-container-name`,
 //   `.nice-container-seal img` and a `triggerContextMenu` button.
-// - `.favorites-section .items-sidebar-list` is sorted by the
-//   real item name before render.
+// - `.favorites-section .items-sidebar-list` lists the favorites
+//   the user dragged into place first, by the ids in the actor's
+//   `favoriteOrder` flag, then the others by their real name.
 // - Tab rows get an `a.nice-favorite` star before their menu
-//   button, and looping animations are pinned to startTime 0,
-//   both in its _onRender.
+//   button, equipped weapons get an `a.nice-damage-roll`, and
+//   looping animations are pinned to startTime 0, all in its
+//   _onRender.
 // ============================================================
 
+import { NICE_SHEETS_ID } from "./constants.js";
 import { isUnidentified, getDisplayName, getDisplayImg, getDisplayDescription } from "./unidentified.js";
 import { maskItemImage, stripTooltip } from "./helpers.js";
 
@@ -94,6 +97,10 @@ export function maskNiceSheet(actor, element) {
     if (name) stripTooltip(name);
   }
 
+  // Rolls the weapon's damage without going through the action hook that refuses the use, and the
+  // result names the weapon and its dice.
+  element.querySelectorAll("li.dhui-unidentified-row .nice-damage-roll").forEach(el => el.remove());
+
   // Container plaque: the legend stands for the container item, outside any system row.
   for (const legend of element.querySelectorAll(`${PLAQUE_SELECTOR}.dhui-unidentified-row`)) {
     const item = actor.items.get(legend.dataset.itemId);
@@ -106,15 +113,17 @@ export function maskNiceSheet(actor, element) {
     });
   }
 
-  // Favorites are sorted by real name before render, so a masked item's position hints at what it
-  // is. Re-sort by the name the player sees, with Nice's own collation. The sort happens in Nice's
-  // private context preparation, so the rendered rows are re-ordered instead.
+  // Favorites the user never placed are sorted by real name before render, so a masked item's
+  // position hints at what it is. Re-sort those by the name the player sees, with Nice's own
+  // collation. The sort happens in Nice's private context preparation, so the rendered rows are
+  // re-ordered instead; appending keeps them after the placed ones.
   const list = element.querySelector(".favorites-section .items-sidebar-list");
   if (!list) return;
+  const placed = new Set(actor.getFlag(NICE_SHEETS_ID, "favoriteOrder"));
   const shownName = li => {
     const item = actor.items.get(li.dataset.itemId);
     return item ? getDisplayName(item) : li.querySelector(".item-name")?.textContent ?? "";
   };
-  const rows = [...list.children].sort((a, b) => shownName(a).localeCompare(shownName(b), game.i18n.lang));
+  const rows = [...list.children].filter(li => !placed.has(li.dataset.itemId)).sort((a, b) => shownName(a).localeCompare(shownName(b), game.i18n.lang));
   list.append(...rows);
 }

@@ -10,6 +10,8 @@
 - [Fixed] The Advantage and Disadvantage options of the identify request had no effect.
 - [Fixed] A player's client could mark any item as identified without a request from the GM.
 - [Fixed] The Items sidebar showed players the real name and icon of an unidentified item, and showed the GM no mark on it. It also updates as soon as an item is identified or mystified.
+- [Fixed] Daggerheart: Nice Sheets: players could roll the damage of an unidentified weapon with the new damage button.
+- [Fixed] Daggerheart: Nice Sheets: the order players give their favorites by dragging was lost on their own sheet.
 
 # 0.1.8
 
