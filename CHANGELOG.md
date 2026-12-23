@@ -10,6 +10,7 @@
 - [Fixed] The Advantage and Disadvantage options of the identify request had no effect.
 - [Fixed] A player's client could mark any item as identified without a request from the GM.
 - [Fixed] The Items sidebar showed players the real name and icon of an unidentified item, and showed the GM no mark on it. It also updates as soon as an item is identified or mystified.
+- [Fixed] The party sheet showed players the real name and icon of a member's equipped unidentified weapon, and the Tag Team dialog listed its real name.
 - [Changed] When the GM uses an unidentified item or sends it to chat, players see its masked name, icon and description on the card. The GM still sees the real ones, with a mark. Cards already in chat stay as they were, also after the item is identified.
 - [Fixed] Daggerheart: Nice Sheets: players could roll the damage of an unidentified weapon with the new damage button.
 - [Fixed] Daggerheart: Nice Sheets: the order players give their favorites by dragging was lost on their own sheet.

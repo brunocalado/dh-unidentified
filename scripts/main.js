@@ -273,6 +273,7 @@ function _handleActorSheetRender(app, element) {
   // Hide mechanical details and mask identity — player only
   if (!game.user.isGM) {
     _hideUnidentifiedDetails(actor, element);
+    if (actor.type === "party") _maskPartyWeapons(element);
     if (isNice) maskNiceSheet(actor, element);
   }
 
@@ -370,6 +371,39 @@ function _maskRow(li, item) {
   const header = li.querySelector(".inventory-item-header[data-action='toggleExtended']");
   if (header) header.removeAttribute("data-action");
 }
+
+/**
+ * Masks the equipped weapons on the member cards of a party sheet, the system's or Nice Sheets'.
+ * Those images carry no id, so each is matched by the real icon and name it was drawn with.
+ * @param {HTMLElement} element
+ */
+function _maskPartyWeapons(element) {
+  element.querySelectorAll(".equipped-weapons img, .nice-party-weapons img").forEach(img => {
+    const card   = img.closest("li.actor-resources, .nice-party-member");
+    const member = foundry.utils.fromUuidSync(card?.querySelector('[data-action="openDocument"]')?.dataset.uuid ?? "");
+    const name   = img.dataset.tooltip ?? img.dataset.tooltipText;
+    const weapon = member?.items.find(i =>
+      i.system.equipped && i.name === name && i.img === img.getAttribute("src") && isUnidentified(i));
+    if (!weapon) return;
+    img.src = getDisplayImg(weapon);
+    stripTooltip(img);
+    img.dataset.tooltipText = getDisplayName(weapon);
+  });
+}
+
+// ── Tag Team dialog (player only) ─────────────────────────────
+// It offers the rolls of every member's items, grouped under the item's name. The options are
+// relabeled and not removed: the GM may have picked one, and the form would send back a blank.
+
+Hooks.on("renderTagTeamDialog", (_app, element) => {
+  if (game.user.isGM) return;
+  element.querySelectorAll('select[name$=".rollChoice"] option').forEach(option => {
+    const item = option.value ? foundry.utils.fromUuidSync(option.value, { strict: false })?.item : null;
+    if (!isUnidentified(item)) return;
+    option.textContent = getDisplayName(item);
+    if (option.parentElement instanceof HTMLOptGroupElement) option.parentElement.label = getDisplayName(item);
+  });
+});
 
 // ── Effects panel (player only) ───────────────────────────────
 // The panel beside the sidebar shows the icon of each active effect, with its name, text and

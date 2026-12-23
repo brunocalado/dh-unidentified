@@ -28,6 +28,9 @@
 //   button, equipped weapons get an `a.nice-damage-roll`, and
 //   looping animations are pinned to startTime 0, all in its
 //   _onRender.
+// - `.nice-party-member .nice-party-weapons img` are a party
+//   member's equipped weapons; main.js masks them together with
+//   the system's.
 // ============================================================
 
 import { NICE_SHEETS_ID } from "./constants.js";
