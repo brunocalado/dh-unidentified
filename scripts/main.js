@@ -152,9 +152,11 @@ function _registerHooks() {
     if (!isSupported(item)) return;
 
     if (!game.user.isGM) {
-      // Both show the real item to a player: its artwork, and the name of its compendium entry.
+      // These show the real item to a player: its artwork, its source book, and the name of its
+      // compendium entry.
       if (isUnidentified(item)) {
         controls.findSplice(c => c.action === "showPortraitArtwork");
+        controls.findSplice(c => c.action === "editAttribution");
         controls.findSplice(c => c.action === "refreshFromCompendium");
       }
       return;
@@ -384,10 +386,11 @@ Hooks.on("renderDhEffectsDisplay", (_app, element) => {
   });
 });
 
-// The system redraws the panel when effects change, not when their item does.
-Hooks.on("updateItem", (_item, changes) => {
-  if (game.user.isGM || changes.flags?.[MODULE_ID]?.identified === undefined) return;
-  ui.effectsDisplay?.render();
+// Nothing redraws the panel or the Items sidebar when only an item's flags change.
+Hooks.on("updateItem", (item, changes) => {
+  if (changes.flags?.[MODULE_ID]?.identified === undefined) return;
+  if (!item.isEmbedded) ui.items.render();
+  else if (!game.user.isGM) ui.effectsDisplay?.render();
 });
 
 // ── Sidebar: unidentified cue in Item Directory ───────────────
@@ -402,16 +405,13 @@ Hooks.on("renderItemDirectory", (_app, html) => {
     const item   = game.items.get(itemId);
     if (!item || !isUnidentified(item)) return;
 
-    const flags      = getFlags(item);
-    const maskedName = flags.maskedName ?? "?";
+    const maskedName = getDisplayName(item);
 
     // Add teal dot visual cue for everyone who can see this entry
-    const nameEl = li.querySelector("a.entry-name span, .document-name");
-    if (nameEl && !li.querySelector(".dhui-sidebar-dot")) {
-      const dot = document.createElement("i");
-      dot.className = "dhui-sidebar-dot fas fa-circle";
-      li.querySelector("a.entry-name")?.insertBefore(dot, nameEl);
-    }
+    const nameEl = li.querySelector(".entry-name");
+    if (!nameEl || nameEl.querySelector(".dhui-sidebar-dot")) return;
+    const dot = document.createElement("i");
+    dot.className = "dhui-sidebar-dot fas fa-circle";
 
     if (game.user.isGM) {
       // GM sees real name (item.name) but gets a tooltip showing the masked alias.
@@ -429,13 +429,14 @@ Hooks.on("renderItemDirectory", (_app, html) => {
         });
       }
     } else {
-      // Non-GM: replace the visible name text with the masked alias so real identity
-      // is not leaked through the sidebar. This mirrors the inventory-row masking in
-      // _hideUnidentifiedDetails for actor sheets.
-      if (nameEl && !nameEl.dataset.dhuiMasked) {
-        nameEl.dataset.dhuiMasked = "1";
-        nameEl.textContent = maskedName;
+      // Non-GM: show the mask instead, as _hideUnidentifiedDetails does on actor sheets.
+      nameEl.textContent = maskedName;
+      const thumbnail = li.querySelector(".thumbnail");
+      if (thumbnail) {
+        thumbnail.src = getDisplayImg(item);
+        thumbnail.alt = maskedName;
       }
     }
+    nameEl.prepend(dot);
   });
 });

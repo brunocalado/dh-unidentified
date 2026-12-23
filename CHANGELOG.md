@@ -9,6 +9,7 @@
 - [Changed] The identify request waits up to 10 minutes for the player to roll, and tells the GM when the player closes it or does not answer. Before, a roll made more than 15 seconds after the click was ignored.
 - [Fixed] The Advantage and Disadvantage options of the identify request had no effect.
 - [Fixed] A player's client could mark any item as identified without a request from the GM.
+- [Fixed] The Items sidebar showed players the real name and icon of an unidentified item, and showed the GM no mark on it. It also updates as soon as an item is identified or mystified.
 
 # 0.1.8
 
