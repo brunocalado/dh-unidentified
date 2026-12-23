@@ -24,6 +24,14 @@ export function notify(type, key, data) {
 }
 
 /**
+ * @param {string} trait - A Daggerheart trait id
+ * @returns {string} The trait name as the Daggerheart system translates it.
+ */
+export function traitLabel(trait) {
+  return game.i18n.localize(`DAGGERHEART.CONFIG.Traits.${trait}.name`);
+}
+
+/**
  * Shows the masked icon of an unidentified item and replaces its item tooltip with the masked
  * description. Strips data-tooltip* (read by Foundry's TooltipManager) from the img and its
  * immediate wrapper, then uses capture-phase stopImmediatePropagation to block any system-level

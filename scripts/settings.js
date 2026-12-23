@@ -141,7 +141,7 @@ export function getDefaultsForType(type) {
 
 /**
  * Returns the stored sound-effect paths for identify rolls, merged with built-in fallbacks.
- * Consumed by the createChatMessage hook in main.js to play audio on roll results.
+ * Consumed by identify-roll.js to play audio on roll results.
  * @returns {{ successPath: string, failurePath: string }}
  */
 export function getSfxSettings() {
@@ -154,8 +154,8 @@ export function getSfxSettings() {
 
 /**
  * Returns the configured audience mode for identify-roll results.
- * Consumed by the identifyResult socket branch in main.js, which resolves the
- * concrete recipient list from it before the chat message and sound go out.
+ * Consumed by identify-roll.js, for the result message and sound, and by identify-prompt.js,
+ * for the roll itself.
  * @returns {string} One of the IDENTIFY_PRIVACY values.
  */
 export function getIdentifyPrivacy() {

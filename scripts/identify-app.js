@@ -8,36 +8,25 @@
 
 /**
  * @file identify-app.js
- * Provides the GM-facing IdentifyApp dialog and the player-facing IdentifyPromptApp,
- * both required for the identify-roll request workflow.
- *
- * Flow:
- *   GM opens Identify.Open()  →  IdentifyApp  →  sends socket payload to player
- *   Player receives payload   →  IdentifyPromptApp  →  player clicks → ui.chat.processMessage
+ * Provides the GM-facing IdentifyApp dialog and its public entry point, Identify.
+ * What happens after the GM sends the request is in identify-roll.js.
  */
 
 import { MODULE_ID } from "./constants.js";
-import { isUnidentified, getDisplayName, getDisplayImg, _esc } from "./unidentified.js";
+import { isUnidentified, _esc } from "./unidentified.js";
 import { getLastIdentifyTrait, setLastIdentifyTrait } from "./settings.js";
-import { notify } from "./helpers.js";
+import { requestIdentifyRoll } from "./identify-roll.js";
+import { notify, traitLabel } from "./helpers.js";
 
 const TEMPLATE = `modules/${MODULE_ID}/templates/identify-request.hbs`;
 
-/** Trait names supported by the Daggerheart /dr command. */
+/** The Daggerheart trait ids. */
 const TRAITS = ["agility", "strength", "finesse", "instinct", "presence", "knowledge"];
 
 /** Actor type the Daggerheart system uses for the shared party sheet. */
 const PARTY_ACTOR_TYPE = "party";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-
-/**
- * @param {string} trait - One of TRAITS
- * @returns {string} The trait name as the Daggerheart system translates it.
- */
-function traitLabel(trait) {
-    return game.i18n.localize(`DAGGERHEART.CONFIG.Traits.${trait}.name`);
-}
 
 /**
  * Collects every world actor of type "party" that all players fully own.
@@ -273,11 +262,10 @@ export class IdentifyApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     /**
-     * Validates the form state, builds the identify-roll payload,
-     * and emits it to the target player via the module socket.
-     * @returns {Promise<void>}
+     * Validates the form state and sends the request to the target player.
+     * @returns {void}
      */
-    async _onSend() {
+    _onSend() {
         const html = this.element;
 
         const targetUserId = html.querySelector("select[name='targetUser']")?.value;
@@ -311,136 +299,15 @@ export class IdentifyApp extends HandlebarsApplicationMixin(ApplicationV2) {
             return;
         }
 
-        // Build the /dr command the player will execute on their end.
-        // Use display helpers so the player prompt shows masked presentation values,
-        // not the real item identity that would leak the answer before identification.
-        const maskedName = getDisplayName(item);
-        const maskedImg  = getDisplayImg(item);
-
-        // grantResources=true is intentionally excluded: an identify roll is a
-        // knowledge check, not a combat action, so no Hope/Fear resources should
-        // be granted. Including it also triggers an uninitialised SYSTEM reference
-        // inside Daggerheart's /dr handler that crashes the roll.
-        const params = [`trait=${trait}`, `difficulty=${difficulty}`];
-        if (advantage)    params.push("advantage=true");
-        if (disadvantage) params.push("disadvantage=true");
-
-        const payload = {
-            maskedName,
-            maskedImg,
+        // Not awaited: the answer may take minutes, and the GM needs the window gone.
+        requestIdentifyRoll(targetUser, item, {
             trait,
             difficulty,
-            command: "/dr " + params.join(" "),
-            // Required by the preCreateChatMessage hook to tag the roll and trigger identification.
-            actorId: actor.id,
-            itemId:  item.id,
-        };
-
-        // Emit directly via module socket so the targeted player client receives
-        // the prompt immediately. Using socket.emit avoids the updateSetting pathway,
-        // whose hook delivers a serialised Setting document whose .value can be a
-        // raw JSON string rather than a parsed object — causing silent failures on
-        // the receiving client. The socket approach is the same pattern used for
-        // the reverse (player → GM) identifyResult message and is proven reliable.
-        console.log(`[DH Unidentified] GM emitting identifyRequest →`, { targetUserId, payload });
-        game.socket.emit(`module.${MODULE_ID}`, {
-            type: "identifyRequest",
-            targetUserId,
-            payload,
+            advantage: Number(advantage) - Number(disadvantage),
         });
 
         notify("info", "requestSent", { name: targetUser.name });
         this.close();
-    }
-}
-
-// ==================================================================
-// IDENTIFY PROMPT APP — player-facing
-// ==================================================================
-
-/**
- * Player-facing identify-roll prompt.
- *
- * Uses HandlebarsApplicationMixin so the `renderHandlebarsApplication` hook fires —
- * Daggerheart listens on that hook to bind its click handler on `.duality-roll-button`
- * elements via `enricherRenderSetup`. Without the mixin, the enriched button is in the
- * DOM but the system never sees it, so even a trusted click is silently ignored.
- */
-export class IdentifyPromptApp extends HandlebarsApplicationMixin(ApplicationV2) {
-
-    /**
-     * @param {object} data - Payload received from the GM's identify request.
-     * @param {object} [options]
-     */
-    constructor(data, options = {}) {
-        super(options);
-        this.data = data;
-    }
-
-    static DEFAULT_OPTIONS = {
-        id:       "dhui-identify-prompt",
-        tag:      "div",
-        classes:  ["dh-unidentified", "dhui-identify-prompt", "dhui-player-identify-dialog"],
-        window:   { title: "DH_UNIDENTIFIED.PROMPT.title", icon: "fas fa-eye", resizable: false },
-        position: { width: 480, height: "auto" },
-        actions:  {},
-    };
-
-    static PARTS = {
-        form: { template: `modules/${MODULE_ID}/templates/identify-prompt.hbs` },
-    };
-
-    /**
-     * Builds the template context. Enriches `[[/dr ...]]` through the namespaced
-     * TextEditor so Daggerheart's enricher emits a real `.duality-roll-button`
-     * with all required data-* attributes; the system's renderHandlebarsApplication
-     * hook then binds the click handler to it after this render.
-     * @override
-     * @param {object} _options
-     * @returns {Promise<object>}
-     */
-    async _prepareContext(_options) {
-        // The payload carries data only; every label is built here so the player
-        // reads it in their own language, not in the GM's.
-        const { maskedName, maskedImg, trait, difficulty } = this.data;
-
-        const TextEditorImpl = foundry.applications.ux.TextEditor.implementation;
-        const enrichedRoll   = await TextEditorImpl.enrichHTML(
-            `[[/dr trait=${trait} difficulty=${difficulty}]]`
-        );
-
-        return { maskedName, maskedImg, traitLabel: traitLabel(trait), difficulty, enrichedRoll };
-    }
-
-    /**
-     * Wires the identify-roll container after each render.
-     * Uses pointerdown (fires before click) to set _pendingIdentify so the flag is in
-     * place when Daggerheart's duality-roll-button click handler creates the ChatMessage,
-     * which is then consumed by the createChatMessage hook in main.js to emit the result.
-     * @override
-     * @param {object} _context
-     * @param {object} _options
-     */
-    _onRender(_context, _options) {
-        const container = this.element.querySelector(".dhui-ip-roll-container");
-        if (!container) return;
-
-        container.addEventListener("pointerdown", () => {
-            game.modules.get(MODULE_ID)._pendingIdentify = {
-                actorId: this.data.actorId,
-                itemId:  this.data.itemId,
-                expires: Date.now() + 15_000,
-            };
-        });
-
-        // Capture phase is required: Daggerheart's handler sits on the enriched
-        // .duality-roll-button and stops propagation, so a bubble-phase listener here
-        // never fired and the prompt stayed open after rolling. Capture runs on the way
-        // down, before the target's own handler, so it cannot be suppressed.
-        // The delay still lets that handler start the roll before the app is torn down.
-        container.addEventListener("click", () => {
-            setTimeout(() => this.close(), 100);
-        }, true);
     }
 }
 

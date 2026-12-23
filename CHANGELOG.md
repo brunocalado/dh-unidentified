@@ -6,6 +6,9 @@
 - [Fixed] The sidebar of the system's character sheet showed players the stats of an unidentified weapon, and its versatile button.
 - [Fixed] Players could drag an unidentified item to the hotbar and get a macro with its real name, icon and tooltip.
 - [Fixed] The effects of an unidentified item showed players its real name, icon and text, in the Effects tab and in the effects panel.
+- [Changed] The identify request waits up to 10 minutes for the player to roll, and tells the GM when the player closes it or does not answer. Before, a roll made more than 15 seconds after the click was ignored.
+- [Fixed] The Advantage and Disadvantage options of the identify request had no effect.
+- [Fixed] A player's client could mark any item as identified without a request from the GM.
 
 # 0.1.8
 

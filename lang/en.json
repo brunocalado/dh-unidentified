@@ -88,7 +88,8 @@
       "title": "Action Required",
       "label": "Identify: {name}",
       "difficulty": "Difficulty:",
-      "check": "Check:"
+      "check": "Check:",
+      "roll": "Roll to Identify"
     },
     "RESULT": {
       "successHeader": "Item Identified!",
@@ -112,6 +113,8 @@
       "selectTrait": "Select a trait first.",
       "itemNotFound": "Item not found — it may have been removed.",
       "requestSent": "Identify request sent to {name}.",
+      "requestDismissed": "{name} closed the identify request without rolling.",
+      "requestUnanswered": "No answer from {name}. Send the identify request again if you still need the roll.",
       "masksSaved": "Default masks saved."
     },
     "GUIDE": {
