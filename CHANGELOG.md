@@ -1,3 +1,7 @@
+# Unreleased
+
+- [Breaking][Changed] Requires Daggerheart 2.14.1. Update the system before updating the module.
+
 # 0.1.8
 
 ### [Added] Daggerheart: Nice Sheets support

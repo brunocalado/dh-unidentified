@@ -94,7 +94,7 @@ The module ships in English. To translate it, open an [issue](https://github.com
 
 ## Installation
 
-It needs Foundry VTT v14 and the Daggerheart system 2.10.13 or later. Install it from the Foundry VTT module browser, or use this manifest link:
+It needs Foundry VTT v14 and the Daggerheart system 2.14.1 or later. Install it from the Foundry VTT module browser, or use this manifest link:
 
 ```
 https://github.com/brunocalado/dh-unidentified/releases/latest/download/module.json
@@ -119,8 +119,6 @@ https://github.com/brunocalado/dh-unidentified/releases/latest/download/module.j
 | :--- | :--- |
 | 💀 [**Adversary Manager**](https://github.com/brunocalado/daggerheart-advmanager) | Scale adversaries instantly and build balanced encounters. |
 | 🖼️ [**Art Mapper**](https://github.com/brunocalado/dh-assets) | Automatically assigns artwork to system compendiums, actors, tokens, and custom module content — keeping your visuals organized and up to date. |
-| 🐉 [**Colossus**](https://github.com/brunocalado/dh-colossus) | Manage massive multi-part boss encounters with independent HP per part and a single shared stress pool. |
-| 📦 [**Containers**](https://github.com/brunocalado/dh-containers) | Group inventory items into collapsible containers — pouches, chests, backpacks — to declutter character sheets. |
 | 💥 [**Critical**](https://github.com/brunocalado/daggerheart-critical) | Animated criticals. |
 | 💠 [**Custom Stat Tracker**](https://github.com/brunocalado/dh-new-stat-tracker) | Add custom trackers to actors. |
 | ☠️ [**Death Moves**](https://github.com/brunocalado/daggerheart-death-moves) | Enhances the Death Move moment with a dramatic interface and full automation. |
