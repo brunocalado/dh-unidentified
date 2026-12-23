@@ -113,7 +113,7 @@ https://github.com/brunocalado/dh-unidentified/releases/latest/download/module.j
 
 * **failure.mp3, success.mp3:** [License](https://pixabay.com/service/license-summary/)
 
-* **This is a fork from:** [Link](https://github.com/jacksands/dh-unidentified)
+* **This is a fork from:** dh-unidentified, by jacksands on GitHub
 
 **Disclaimer:** This module is an independent creation and is not affiliated with Darrington Press.
 
