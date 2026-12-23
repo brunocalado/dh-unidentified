@@ -21,7 +21,7 @@ import {
 } from "./unidentified.js";
 import { registerSettings, getSfxSettings, getIdentifyPrivacy } from "./settings.js";
 import { Identify, IdentifyPromptApp } from "./identify-app.js";
-import { notify, maskItemImage } from "./helpers.js";
+import { notify, maskItemImage, stripTooltip } from "./helpers.js";
 
 function log(...args) { console.log(`[${MODULE_ID}]`, ...args); }
 
@@ -451,6 +451,7 @@ const ROW_DETAILS_SELECTOR = [
   "[data-action='triggerContextMenu']",
   "[data-action='toggleEquipItem']",
   "[data-action='toggleVersatileWeapon']",
+  "[data-action='toggleEffect']",
   "[data-action='editDoc']",  // party sheet
   // Only the anchors: the .img-portrait can carry toChat too, and hiding it collapses the row.
   "a[data-action='toChat']",
@@ -458,52 +459,81 @@ const ROW_DETAILS_SELECTOR = [
 ].join(", ");
 
 /**
- * For each unidentified item in the actor's inventory:
- *  - Replaces the visible name text and icon with masked equivalents,
- *    because real data now lives in item.name/img (document fields), not in
- *    masked flags. Without this replacement, players would see the real item
- *    identity in the inventory row.
- *  - Hides mechanical detail sections (description, tags, actions, expand icon).
- *
+ * Masks the rows of the actor's unidentified items, and the rows of the effects those items carry.
  * @param {Actor}       actor
  * @param {HTMLElement} element
  */
 function _hideUnidentifiedDetails(actor, element) {
   element.querySelectorAll("li.inventory-item[data-item-id]").forEach(li => {
-    const item = actor.items.get(li.dataset.itemId);
-    if (!item || !isUnidentified(item)) return;
-
-    const maskedName = getDisplayName(item);
-    const maskedImg  = getDisplayImg(item);
-
-    // ── Replace identity cues with masked equivalents ──
-    // Because real data is now preserved in item.name/img, we must actively
-    // substitute masked presentation values in every visible identity element.
-
-    // Item icon (may be inside .inventory-item-header or directly in the li); its tooltip is
-    // intercepted so real item details are never revealed on hover. The dice the system fades in
-    // over it mean "click to roll", which is refused here, so they go.
-    li.querySelectorAll(".roll-img").forEach(el => el.remove());
-    const maskedDesc = getDisplayDescription(item);
-    li.querySelectorAll("img").forEach(img => maskItemImage(img, li, maskedImg, maskedDesc));
-
-    // Item name — target common DH inventory row name selectors
-    const nameEl = li.querySelector(
-      ".item-name, .inventory-item-name, [class*='item-name'], " +
-      ".inventory-item-header span, .inventory-item-header a"
-    );
-    if (nameEl) nameEl.textContent = maskedName;
-
-    // ── Hide mechanical details ──
-    li.querySelectorAll(ROW_DETAILS_SELECTOR).forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    // Remove toggleExtended so clicking the row header does nothing
-    const header = li.querySelector(".inventory-item-header[data-action='toggleExtended']");
-    if (header) header.removeAttribute("data-action");
+    const item = li.dataset.type === "effect"
+      ? _getEffectItem(li.dataset.itemUuid)
+      : actor.items.get(li.dataset.itemId);
+    if (isUnidentified(item)) _maskRow(li, item);
   });
 }
+
+/**
+ * The item an effect belongs to, if any.
+ * @param {string} uuid
+ * @returns {Item|null}
+ */
+function _getEffectItem(uuid) {
+  const parent = foundry.utils.fromUuidSync(uuid, { strict: false })?.parent;
+  return parent instanceof Item ? parent : null;
+}
+
+/**
+ * Replaces the name and icon of a row with the mask, since item.name and item.img are always
+ * real, and hides everything in it that describes the item or acts on it.
+ * @param {HTMLElement} li
+ * @param {Item}        item - The unidentified item the row stands for, or that its effect is from.
+ */
+function _maskRow(li, item) {
+  // The dice the system fades in over the icon mean "click to roll", which is refused here.
+  li.querySelectorAll(".roll-img").forEach(el => el.remove());
+
+  // The icon's tooltip is replaced too, or hovering it would show the real item.
+  const maskedImg  = getDisplayImg(item);
+  const maskedDesc = getDisplayDescription(item);
+  li.querySelectorAll("img").forEach(img => maskItemImage(img, li, maskedImg, maskedDesc));
+
+  // Item name — target common DH inventory row name selectors
+  const nameEl = li.querySelector(
+    ".item-name, .inventory-item-name, [class*='item-name'], " +
+    ".inventory-item-header span, .inventory-item-header a"
+  );
+  if (nameEl) nameEl.textContent = getDisplayName(item);
+
+  li.querySelectorAll(ROW_DETAILS_SELECTOR).forEach(el => {
+    el.style.setProperty("display", "none", "important");
+  });
+
+  // Remove toggleExtended so clicking the row header does nothing
+  const header = li.querySelector(".inventory-item-header[data-action='toggleExtended']");
+  if (header) header.removeAttribute("data-action");
+}
+
+// ── Effects panel (player only) ───────────────────────────────
+// The panel beside the sidebar shows the icon of each active effect, with its name, text and
+// origin in the tooltip.
+
+Hooks.on("renderDhEffectsDisplay", (_app, element) => {
+  if (game.user.isGM) return;
+  element.querySelectorAll(".effect-container[data-uuid]").forEach(el => {
+    const item = _getEffectItem(el.dataset.uuid);
+    if (!isUnidentified(item)) return;
+    const img = el.querySelector("img");
+    if (img) img.src = getDisplayImg(item);
+    stripTooltip(el);
+    el.dataset.tooltipText = getDisplayName(item);
+  });
+});
+
+// The system redraws the panel when effects change, not when their item does.
+Hooks.on("updateItem", (_item, changes) => {
+  if (game.user.isGM || changes.flags?.[MODULE_ID]?.identified === undefined) return;
+  ui.effectsDisplay?.render();
+});
 
 // ── Identify result audience ──────────────────────────────────
 

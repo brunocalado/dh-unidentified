@@ -5,6 +5,7 @@
 - [Fixed] Players could use an unidentified item, or post its real name to chat, by clicking the edge of its icon or running a macro.
 - [Fixed] The sidebar of the system's character sheet showed players the stats of an unidentified weapon, and its versatile button.
 - [Fixed] Players could drag an unidentified item to the hotbar and get a macro with its real name, icon and tooltip.
+- [Fixed] The effects of an unidentified item showed players its real name, icon and text, in the Effects tab and in the effects panel.
 
 # 0.1.8
 
