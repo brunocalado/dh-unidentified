@@ -135,9 +135,16 @@
 /* ── Hide stats header for player view ── */
 
 /* Hides weapon/armor subtype and stat block rendered by getDescriptionData()
-   inside the sheet header. The class is added by _applyPlayerView() in sheet-hook.js. */
-.dhui-unidentified-player-view .item-description {
+   inside the sheet header, and the source book named in the window header.
+   The class is added by _applyPlayerView() in sheet-hook.js. */
+.dhui-unidentified-player-view .item-description,
+.dhui-unidentified-player-view .attribution-header-label {
   display: none !important;
+}
+
+.dhui-masked-description {
+  margin: 0;
+  white-space: pre-line;
 }
 
 /* ── Lock overlay (inside .window-content only) ── */

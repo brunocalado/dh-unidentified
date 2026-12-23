@@ -231,7 +231,15 @@ function _registerHooks() {
     const item = app.document ?? app.item ?? app.object;
     if (!(item instanceof Item)) return;
     if (!isSupported(item)) return;
-    if (!game.user.isGM) return;
+
+    if (!game.user.isGM) {
+      // Both show the real item to a player: its artwork, and the name of its compendium entry.
+      if (isUnidentified(item)) {
+        controls.findSplice(c => c.action === "showPortraitArtwork");
+        controls.findSplice(c => c.action === "refreshFromCompendium");
+      }
+      return;
+    }
 
     if (isUnidentified(item)) {
       controls.push({

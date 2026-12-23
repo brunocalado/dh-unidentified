@@ -24,13 +24,16 @@
 //
 // Player view (item unidentified):
 //   - Purple "Unidentified" badge inside .window-content
-//   - Window title and visible name/image replaced with masked alias / icon
+//   - Window title, name, icon and description replaced with the mask
 //   - All inputs inside .window-content are disabled
 //   - Transparent overlay inside .window-content blocks interaction
 //   - .window-header is NOT touched — close (X) button always works
 // ============================================================
 
-import { isUnidentified, isSupported, openMystifyDialog, getDisplayName, getDisplayImg } from "./unidentified.js";
+import {
+  isUnidentified, isSupported, openMystifyDialog,
+  getDisplayName, getDisplayImg, getDisplayDescription,
+} from "./unidentified.js";
 
 // ── Cleanup utilities ─────────────────────────────────────────
 
@@ -47,6 +50,9 @@ function _cleanupInjected(frame) {
   frame.querySelectorAll(".dhui-gm-banner").forEach(el => el.remove());
   frame.querySelectorAll(".dhui-player-badge").forEach(el => el.remove());
   frame.querySelectorAll(".dhui-state-toggle").forEach(el => el.remove());
+  // Sits beside the sheet's parts, so no render removes it: a sheet left open while the item
+  // is identified would stay locked.
+  frame.querySelectorAll(".dhui-lock-overlay").forEach(el => el.remove());
   frame.querySelectorAll(".dhui-menu-sep, .dhui-menu-entry").forEach(el => el.remove());
   frame.classList.remove("dhui-unidentified-player-view");
 }
@@ -73,6 +79,13 @@ export function onRenderItemSheet(app, element) {
   _cleanupInjected(frame);
 
   const content = frame.querySelector("section.window-content, .window-content");
+
+  // Foundry rewrites a sheet's title only when the document's name changes, and identifying or
+  // mystifying changes a flag, so an open sheet would keep the title of its previous state.
+  if (!game.user.isGM) {
+    const titleEl = frame.querySelector(".window-title");
+    if (titleEl) titleEl.textContent = isUnidentified(item) ? getDisplayName(item) : app.title;
+  }
 
   if (isUnidentified(item)) {
     game.user.isGM ? _applyGMViewUnidentified(app, frame, controlsMenu, content, item)
@@ -225,7 +238,7 @@ function _applyPlayerView(app, frame, content, item) {
   frame.classList.add("dhui-unidentified-player-view");
 
   // Mask all visible identity elements BEFORE injecting the badge and locking.
-  _maskPlayerIdentityElements(frame, item);
+  _maskPlayerIdentityElements(app, content, item);
 
   _injectPlayerBadge(content);
   _lockContent(content);
@@ -233,33 +246,31 @@ function _applyPlayerView(app, frame, content, item) {
 }
 
 /**
- * Replaces visible name, image, and form-field values in the sheet with
- * masked presentation values from flags. Without this step players would see
- * real item identity because item.name / item.img are now always canonical.
- * @param {HTMLElement} frame
+ * Replaces the name, icon and description inside the sheet with the mask. Without this step
+ * players would see the real item, because the document's own fields are always canonical.
+ * @param {foundry.applications.api.ApplicationV2} app
+ * @param {HTMLElement|null} content
  * @param {Item} item
  */
-function _maskPlayerIdentityElements(frame, item) {
-  const maskedName = getDisplayName(item);
-  const maskedImg  = getDisplayImg(item);
+function _maskPlayerIdentityElements(app, content, item) {
+  if (!content) return;
 
-  // Window title in the application header
-  const titleEl = frame.querySelector(".window-title");
-  if (titleEl) titleEl.textContent = maskedName;
+  // The input will be disabled by _lockContent
+  const nameInput = content.querySelector("input[name='name']");
+  if (nameInput) nameInput.value = getDisplayName(item);
 
-  // Item image in the header area (common in DH system item sheets)
-  frame.querySelectorAll(".window-header img").forEach(img => {
-    img.src = maskedImg;
-  });
+  content.querySelectorAll("img.profile").forEach(img => { img.src = getDisplayImg(item); });
 
-  // Name input inside the form — value replaced; input will be disabled by _lockContent
-  const nameInput = frame.querySelector("input[name='name']");
-  if (nameInput) nameInput.value = maskedName;
+  // The whole tab goes, not only its text: it also credits the artist of the real icon.
+  // The mask is free text from a textarea, so it is never parsed as HTML.
+  const text = document.createElement("p");
+  text.className = "dhui-masked-description";
+  text.textContent = getDisplayDescription(item);
+  content.querySelector('.tab[data-tab="description"]')?.replaceChildren(text);
 
-  // Item image inside form content (some sheets show the art in the body)
-  frame.querySelectorAll("section.window-content img.item-image, .window-content .item-image").forEach(img => {
-    img.src = maskedImg;
-  });
+  // The other tabs hold the real stats, and the sheet may have been open on one of them when
+  // the GM mystified the item.
+  if (app.tabGroups.primary !== "description") app.changeTab("description", "primary");
 }
 
 /**
