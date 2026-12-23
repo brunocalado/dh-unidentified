@@ -23,6 +23,7 @@ import { registerSettings } from "./settings.js";
 import { Identify } from "./identify-app.js";
 import { registerIdentifyQuery, registerIdentifySfx } from "./identify-roll.js";
 import { notify, maskItemImage, stripTooltip } from "./helpers.js";
+import "./chat-card.js";
 
 function log(...args) { console.log(`[${MODULE_ID}]`, ...args); }
 
