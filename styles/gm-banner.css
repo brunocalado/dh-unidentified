@@ -43,35 +43,6 @@
 
 .dhui-gm-banner__row strong { color: var(--dhui-teal-light); }
 
-.dhui-gm-banner__hint {
-  font-size: 12px;
-  font-weight: 400;
-  opacity: 0.8;
-  font-style: italic;
-}
-
-.dhui-gm-banner__label {
-  font-size: 10px;
-  font-weight: 400;
-  opacity: 0.65;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* Masked name — muted */
-.dhui-gm-banner__names .dhui-masked {
-  color: var(--dhui-teal-muted);
-  font-style: normal;
-  font-weight: 600;
-}
-
-/* Real name — bright, so GM can quickly spot it */
-.dhui-gm-banner__names .dhui-real {
-  color: #ffd580;
-  font-style: normal;
-  font-weight: 700;
-}
-
 /* ── Player badge ── */
 
 .dhui-player-badge {

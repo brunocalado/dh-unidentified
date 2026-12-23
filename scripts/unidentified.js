@@ -21,7 +21,7 @@ import { getDefaultsForType } from "./settings.js";
 import { notify } from "./helpers.js";
 
 /** Path to the Handlebars template for the Mystify dialog form. */
-const MYSTIFY_TEMPLATE = "modules/dh-unidentified/templates/mystify-dialog.hbs";
+const MYSTIFY_TEMPLATE = `modules/${MODULE_ID}/templates/mystify-dialog.hbs`;
 
 // Item types that support the unidentified workflow
 export const SUPPORTED_TYPES = ["weapon", "armor", "loot", "consumable"];
@@ -170,7 +170,7 @@ export async function openMystifyDialog(item) {
     ],
     render: (_event, dialog) => {
       const input = dialog.element.querySelector("input[name='maskedImg']");
-      // CLAUDE.md §2: resolve FilePicker implementation so host environments can substitute
+      // Resolve the FilePicker implementation so host environments can substitute their own.
       const FilePickerClass = foundry.applications.apps.FilePicker.implementation
         ?? foundry.applications.apps.FilePicker;
 

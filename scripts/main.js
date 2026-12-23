@@ -54,13 +54,10 @@ Hooks.once("ready", async () => {
  * Triggered by the `renderDaggerheartMenu` hook.
  * @listens Hooks#renderDaggerheartMenu
  * @param {Application} _app - The DaggerheartMenu application instance.
- * @param {HTMLElement|jQuery} element - The rendered HTML element.
+ * @param {HTMLElement} html - The rendered HTML element.
  */
-Hooks.on("renderDaggerheartMenu", (_app, element) => {
+Hooks.on("renderDaggerheartMenu", (_app, html) => {
   if (!game.user.isGM) return;
-
-  // DaggerheartMenu uses AppV1 and may pass a jQuery object; unwrap if needed.
-  const html = element instanceof jQuery ? element[0] : element;
 
   const btn = document.createElement("button");
   btn.type = "button";
@@ -400,11 +397,7 @@ Hooks.on("updateItem", (_item, changes) => {
 // For players: replace the displayed name with the masked alias to prevent leaking real identity.
 
 Hooks.on("renderItemDirectory", (_app, html) => {
-  // V14: html may be HTMLElement or jQuery
-  const root = html instanceof HTMLElement ? html : html[0];
-  if (!root) return;
-
-  root.querySelectorAll("li.directory-item[data-entry-id]").forEach(li => {
+  html.querySelectorAll("li.directory-item[data-entry-id]").forEach(li => {
     const itemId = li.dataset.entryId;
     const item   = game.items.get(itemId);
     if (!item || !isUnidentified(item)) return;

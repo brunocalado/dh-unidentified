@@ -53,7 +53,7 @@
       animation: dhui-veil-drift 7s linear infinite;
     }
 
-    .img-portait .item-img {
+    .img-portrait .item-img {
       border-radius: 50%;
       box-shadow: 0 0 0 1px var(--dhui-veil), 0 0 8px rgba(var(--dhui-veil-rgb), 0.5);
     }

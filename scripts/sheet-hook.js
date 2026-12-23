@@ -53,7 +53,6 @@ function _cleanupInjected(frame) {
   // Sits beside the sheet's parts, so no render removes it: a sheet left open while the item
   // is identified would stay locked.
   frame.querySelectorAll(".dhui-lock-overlay").forEach(el => el.remove());
-  frame.querySelectorAll(".dhui-menu-sep, .dhui-menu-entry").forEach(el => el.remove());
   frame.classList.remove("dhui-unidentified-player-view");
 }
 
@@ -73,8 +72,6 @@ export function onRenderItemSheet(app, element) {
   const frame = app.element;
   if (!frame) return;
 
-  const controlsMenu = frame.querySelector("menu.controls-dropdown");
-
   // Clean up all previously injected elements before re-rendering.
   _cleanupInjected(frame);
 
@@ -88,28 +85,24 @@ export function onRenderItemSheet(app, element) {
   }
 
   if (isUnidentified(item)) {
-    game.user.isGM ? _applyGMViewUnidentified(app, frame, controlsMenu, content, item)
+    game.user.isGM ? _applyGMViewUnidentified(app, frame, content, item)
                    : _applyPlayerView(app, frame, content, item);
-  } else {
-    if (game.user.isGM) {
-      _injectGMMystifyEntry(controlsMenu, app, item);
-      _injectStateToggleButton(app, frame, item);
-    }
+  } else if (game.user.isGM) {
+    _injectStateToggleButton(app, frame, item);
   }
 }
 
 // ── GM View — item IS unidentified ───────────────────────────
+// The header menu entries come from getHeaderControlsItemSheetV2, registered in main.js.
 
 /**
  * @param {foundry.applications.api.ApplicationV2} app
  * @param {HTMLElement} frame
- * @param {HTMLElement|null} controlsMenu
  * @param {HTMLElement|null} content
  * @param {Item} item
  */
-function _applyGMViewUnidentified(app, frame, controlsMenu, content, item) {
+function _applyGMViewUnidentified(app, frame, content, item) {
   if (content) _injectGMBanner(content);
-  _injectGMMenuEntries(controlsMenu, app, item, { identified: false });
   _injectStateToggleButton(app, frame, item);
 }
 
@@ -131,30 +124,6 @@ function _injectGMBanner(content) {
   `;
 
   content.insertBefore(banner, content.firstChild);
-}
-
-// ── GM View — item IS identified ─────────────────────────────
-
-/**
- * @param {HTMLElement|null} controlsMenu
- * @param {foundry.applications.api.ApplicationV2} app
- * @param {Item} item
- */
-function _injectGMMystifyEntry(controlsMenu, app, item) {
-  _injectGMMenuEntries(controlsMenu, app, item, { identified: true });
-}
-
-/**
- * No-op: header menu entries are provided natively via getHeaderControlsItemSheetV2
- * registered in scripts/main.js. DOM injection here would create duplicate entries.
- *
- * @param {HTMLElement} _controlsMenu - Unused.
- * @param {foundry.applications.api.ApplicationV2} _app - Unused.
- * @param {Item} _item - Unused.
- * @param {object} _opts - Unused.
- */
-function _injectGMMenuEntries(_controlsMenu, _app, _item, _opts) {
-  // Header menu entries are provided by getHeaderControlsItemSheetV2 in main.js.
 }
 
 // ── GM State Toggle Button ────────────────────────────────────
@@ -204,23 +173,6 @@ function _injectStateToggleButton(app, frame, item) {
   });
 }
 
-function _makeMenuEntry(iconClass, label, onClick) {
-  const li = document.createElement("li");
-  li.className = "header-control dhui-menu-entry";
-  li.innerHTML = `
-    <button type="button" class="control">
-      <i class="${iconClass}"></i>
-      <span class="control-label">${label}</span>
-    </button>
-  `;
-  li.querySelector("button").addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onClick();
-  });
-  return li;
-}
-
 // ── Player View ───────────────────────────────────────────────
 
 /**
@@ -242,7 +194,6 @@ function _applyPlayerView(app, frame, content, item) {
 
   _injectPlayerBadge(content);
   _lockContent(content);
-  _restoreHeaderButtons(app, frame);
 }
 
 /**
@@ -330,31 +281,3 @@ function _lockContent(content) {
     content.appendChild(overlay);
   }
 }
-
-/**
- * Restores any header-area buttons that may have been caught by the lock.
- * Safety net — .window-content is the lock target, but this ensures the
- * close button and system-rendered header controls remain functional.
- * @param {foundry.applications.api.ApplicationV2} app
- * @param {HTMLElement} frame
- */
-function _restoreHeaderButtons(app, frame) {
-  const header = frame.querySelector(".window-header, header");
-  if (!header) return;
-
-  header.querySelectorAll("button, a").forEach(btn => {
-    btn.disabled = false;
-    btn.style.removeProperty("pointer-events");
-    btn.style.removeProperty("cursor");
-  });
-
-  const closeBtn = header.querySelector("[data-action='close'], .window-close");
-  if (closeBtn && !closeBtn.dataset.dhuiRestored) {
-    closeBtn.dataset.dhuiRestored = "1";
-    closeBtn.addEventListener("click", e => {
-      e.stopPropagation();
-      app.close();
-    });
-  }
-}
-
