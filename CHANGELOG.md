@@ -2,6 +2,9 @@
 
 - [Breaking][Changed] Requires Daggerheart 2.14.1. Update the system before updating the module.
 - [Fixed] Players saw the real icon, the source book and, on loot and consumables, the real description on the sheet of an unidentified item. The sheet now shows the masked icon and the masked description, and an open sheet unlocks as soon as the item is identified.
+- [Fixed] Players could use an unidentified item, or post its real name to chat, by clicking the edge of its icon or running a macro.
+- [Fixed] The sidebar of the system's character sheet showed players the stats of an unidentified weapon, and its versatile button.
+- [Fixed] Players could drag an unidentified item to the hotbar and get a macro with its real name, icon and tooltip.
 
 # 0.1.8
 

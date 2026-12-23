@@ -35,7 +35,6 @@ export function notify(type, key, data) {
  * @returns {void}
  */
 export function maskItemImage(img, row, maskedImg, maskedDesc) {
-  if (!img.dataset.dhuiOrigSrc) img.dataset.dhuiOrigSrc = img.src;
   img.src = maskedImg;
   img.style.cursor = "default"; // visual cue: icon is not interactive
 

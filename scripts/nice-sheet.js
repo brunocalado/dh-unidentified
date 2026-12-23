@@ -92,7 +92,6 @@ export function maskNiceSheet(actor, element) {
   for (const row of element.querySelectorAll(".nice-sidebar li.inventory-item-compact.dhui-unidentified-row")) {
     const name = row.querySelector(".item-name");
     if (name) stripTooltip(name);
-    row.querySelectorAll(".item-labels").forEach(el => el.style.setProperty("display", "none", "important"));
   }
 
   // Container plaque: the legend stands for the container item, outside any system row.

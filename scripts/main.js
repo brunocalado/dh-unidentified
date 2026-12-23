@@ -80,6 +80,18 @@ Hooks.on("renderDaggerheartMenu", (_app, element) => {
   }
 });
 
+// ── Hotbar ────────────────────────────────────────────────────
+
+// A macro made from a row takes the item's real name and icon, and its tooltip shows the item.
+// Registered at module level: the system adds its own listener when it builds the hotbar, and
+// that one returns false for items, so a listener added later would never run.
+Hooks.on("hotbarDrop", (_bar, data) => {
+  if (game.user.isGM || data.type !== "Item") return true;
+  if (!isUnidentified(foundry.utils.fromUuidSync(data.uuid, { strict: false }))) return true;
+  notify("warn", "noUse");
+  return false;
+});
+
 // ── Socket handler ────────────────────────────────────────────
 
 /**
@@ -208,10 +220,10 @@ function _registerHooks() {
       event.preventDefault();
     }, true);
 
-    // Block clicks on the item icon so players cannot open the item sheet
-    // or trigger any click-based action on an unidentified item's icon.
+    // Block clicks on the item's portrait, which uses the item or sends it to chat. The action
+    // sits on the .img-portrait around the image, so its edges count too.
     document.addEventListener("click", (event) => {
-      if (event.target.tagName !== "IMG") return;
+      if (!event.target.closest("img, .img-portrait")) return;
       if (!_getUnidentifiedItemFromRow(event.target.closest(ITEM_ROW_SELECTOR))) return;
       event.stopImmediatePropagation();
       event.preventDefault();
@@ -339,10 +351,10 @@ function _registerHooks() {
 
   // Blocks usage of actions on unidentified items (player only).
   // daggerheart.preUseAction fires for Generic, Attack, Damage, Macro, and any future action.
-  Hooks.on("daggerheart.preUseAction", (action, _options) => {
-    if (game.user.isGM) return true;
-    const item = action.parent;
-    if (!item || !isUnidentified(item)) return true;
+  // `action.parent` is the item's system data, not the item. `action.item` is null for an
+  // actor's own attack.
+  Hooks.on("daggerheart.preUseAction", (action) => {
+    if (game.user.isGM || !isUnidentified(action.item)) return true;
     notify("warn", "noUse");
     return false;
   });
@@ -428,6 +440,23 @@ function _markUnidentifiedRows(actor, element) {
 
 // ── Hide details and mask identity (player only) ──────────────
 
+/** What a row shows about its item besides the name and icon, and the controls that act on it. */
+const ROW_DETAILS_SELECTOR = [
+  ".inventory-item-content",  // expandable description
+  ".expanded-icon",           // pointless with the content hidden
+  ".item-tags",               // base score, thresholds, damage dice
+  ".item-labels",             // the same on the compact rows of the sidebar
+  ".item-resource",           // quantity, which must not reveal the stack size
+  ".item-buttons",            // the item's actions
+  "[data-action='triggerContextMenu']",
+  "[data-action='toggleEquipItem']",
+  "[data-action='toggleVersatileWeapon']",
+  "[data-action='editDoc']",  // party sheet
+  // Only the anchors: the .img-portrait can carry toChat too, and hiding it collapses the row.
+  "a[data-action='toChat']",
+  "a[data-action='deleteDoc']",  // party sheet; its confirmation names the real item
+].join(", ");
+
 /**
  * For each unidentified item in the actor's inventory:
  *  - Replaces the visible name text and icon with masked equivalents,
@@ -452,7 +481,9 @@ function _hideUnidentifiedDetails(actor, element) {
     // substitute masked presentation values in every visible identity element.
 
     // Item icon (may be inside .inventory-item-header or directly in the li); its tooltip is
-    // intercepted so real item details are never revealed on hover.
+    // intercepted so real item details are never revealed on hover. The dice the system fades in
+    // over it mean "click to roll", which is refused here, so they go.
+    li.querySelectorAll(".roll-img").forEach(el => el.remove());
     const maskedDesc = getDisplayDescription(item);
     li.querySelectorAll("img").forEach(img => maskItemImage(img, li, maskedImg, maskedDesc));
 
@@ -461,59 +492,10 @@ function _hideUnidentifiedDetails(actor, element) {
       ".item-name, .inventory-item-name, [class*='item-name'], " +
       ".inventory-item-header span, .inventory-item-header a"
     );
-    if (nameEl) {
-      if (!nameEl.dataset.dhuiOrigText) nameEl.dataset.dhuiOrigText = nameEl.textContent;
-      nameEl.textContent = maskedName;
-    }
+    if (nameEl) nameEl.textContent = maskedName;
 
     // ── Hide mechanical details ──
-
-    // Expandable description row
-    li.querySelectorAll(".inventory-item-content, .invetory-description").forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    // Item tags (Base Score, Thresholds, damage dice)
-    li.querySelectorAll(".item-tags").forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    // Expand icon (pointless with content hidden)
-    li.querySelectorAll(".expanded-icon").forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    // "More Options" three-dots button — opens context menu with Edit
-    li.querySelectorAll("[data-action='triggerContextMenu']").forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    // Action buttons (Generic, Attack, Damage, Macro...)
-    li.querySelectorAll(".item-buttons").forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    // Equip / unequip toggle (weapon and armor share the same data-action)
-    li.querySelectorAll("[data-action='toggleEquipItem']").forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    // Send to Chat button — target only the <a> anchor in .controls.
-    // The img-portait container also carries data-action="toChat" for consumable/loot
-    // items (when item.usable is false), so a bare attribute selector would
-    // accidentally hide the entire icon area and collapse the row height.
-    li.querySelectorAll("a[data-action='toChat']").forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    // Edit button — party actor sheet renders this per item row; hiding it prevents
-    // players from opening the real item sheet and bypassing the identity mask.
-    li.querySelectorAll("[data-action='editDoc']").forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    // Quantity field (consumable, loot) — must not reveal stack size to players
-    li.querySelectorAll(".item-resource").forEach(el => {
+    li.querySelectorAll(ROW_DETAILS_SELECTOR).forEach(el => {
       el.style.setProperty("display", "none", "important");
     });
 
