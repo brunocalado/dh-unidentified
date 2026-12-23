@@ -57,6 +57,7 @@ Your players enter a dungeon and find a glowing blade on the floor. In their inv
 | Success and failure sounds | Audio cues when a roll resolves, chosen in **Configure Default Masks** |
 | Auto-reveal on success | The item updates by itself when the roll passes |
 | GM always sees real data | Look at the true item name and description at any time |
+| Masked in the sidebar and chat | The Items sidebar and the chat cards of a masked item show players the mask. You see the real item with a mark on it |
 | Locked for players | Players cannot edit, equip or use an unidentified item |
 | Daggerheart: Nice Sheets | On that character sheet, unidentified items take the sheet's violet look, and players can still mark them as favorites and store them in containers |
 
@@ -68,9 +69,13 @@ Your players enter a dungeon and find a glowing blade on the floor. In their inv
 
    The player needs a character assigned to their user account. The dialog only lists connected non-GM users who have one.
 
+   The request waits up to 10 minutes for the roll. If the player closes it or doesn't answer, you get a notice and can send it again.
+
 3. Watch the roll. If the player succeeds, the item reveals itself. If they fail, it stays hidden, and you can try again later or simply tell them what it is if the story calls for it.
 
 4. Reveal it by hand, if you want. You can reveal any item at any time, with no roll. Right-click it and choose **Identify Item**, or use the **⋮** menu on its sheet and confirm with **Identify**.
+
+The same steps are inside Foundry: click **Open Module Guide** in the module settings.
 
 ## Party sheet items
 
